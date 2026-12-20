@@ -66,7 +66,7 @@ require("lazy").setup({
       })
     end },
 
-  -- Syntax / indent for all languages (replaces vim-ruby, vim-javascript, etc.)
+  -- Syntax for all languages (replaces vim-ruby, vim-javascript, etc.)
   { "nvim-treesitter/nvim-treesitter",
     branch = "main",
     lazy   = false,
@@ -77,13 +77,8 @@ require("lazy").setup({
         "python", "json", "html", "css", "markdown", "markdown_inline", "bash",
       })
       vim.api.nvim_create_autocmd("FileType", {
-        callback = function(ev)
-          -- Errors for filetypes with no parser; those keep regex highlighting.
-          if pcall(vim.treesitter.start, ev.buf)
-            and vim.treesitter.query.get(vim.treesitter.language.get_lang(ev.match), "indents") then
-            vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-          end
-        end,
+        -- Errors for filetypes with no parser; those keep regex highlighting.
+        callback = function(ev) pcall(vim.treesitter.start, ev.buf) end,
       })
     end },
 
