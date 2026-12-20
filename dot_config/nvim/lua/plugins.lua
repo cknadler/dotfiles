@@ -98,8 +98,11 @@ require("lazy").setup({
   { "williamboman/mason-lspconfig.nvim",
     dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" },
     config = function()
+      local servers = { "ts_ls", "pyright" }
+      -- Mason builds gopls from source, which fails without Go
+      if vim.fn.executable("go") == 1 then table.insert(servers, "gopls") end
       require("mason-lspconfig").setup({
-        ensure_installed = { "gopls", "ts_ls", "pyright" },
+        ensure_installed = servers,
         automatic_enable = true,
       })
     end },
