@@ -10,6 +10,7 @@ into `$HOME`.
 | `dot_foo`        | `~/.foo` |
 | `private_foo`    | `~/foo` with mode 0600 |
 | `executable_foo` | `~/foo` with +x |
+| `modify_foo`     | `~/foo`, rewritten by a script that gets the live file on stdin |
 | `empty_dot_foo`  | `~/.foo` (empty, force-created) |
 
 Examples: `dot_zshrc` → `~/.zshrc`, `dot_claude/` → `~/.claude/`,
@@ -18,7 +19,8 @@ Examples: `dot_zshrc` → `~/.zshrc`, `dot_claude/` → `~/.claude/`,
 ## Layout
 
 - `dot_claude/` — Claude Code global config (`CLAUDE.md`, `settings.json`,
-  later: `commands/`, `agents/`)
+  later: `commands/`, `agents/`). `settings.json` is a `modify_` script, so
+  machine-local keys survive `chezmoi apply`
 - `dot_config/` — XDG config: `nvim/`, `ghostty/`
 - `dot_vimrc` — the single, plugin-free Vim config. Sourced by terminal `vim`,
   `gvim`, and MacVim (`mvim`) — gvim/MacVim load `~/.vimrc` first, so there is

@@ -1,0 +1,18 @@
+#!/bin/bash
+# chezmoi passes the live file on stdin and writes stdout back. Claude Code adds
+# machine-local keys to this file, so set only the keys below and keep the rest.
+current=$(cat)
+[[ -n "$current" ]] || current='{}'
+jq '. * {
+  "theme": "dark",
+  "permissions": {
+    "defaultMode": "auto",
+    "deny": [
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(sudo rm *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)"
+    ]
+  }
+}' <<< "$current"
