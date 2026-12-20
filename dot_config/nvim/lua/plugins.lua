@@ -47,7 +47,7 @@ require("lazy").setup({
 
   -- Fuzzy finder: <leader>t files, <leader>a grep (replaces CtrlP + ag.vim)
   { "nvim-telescope/telescope.nvim",
-    tag          = "0.1.8",
+    tag          = "v0.2.2",
     dependencies = { "nvim-lua/plenary.nvim" },
     keys = {
       { "<leader>t", "<cmd>Telescope find_files<cr>" },
@@ -68,13 +68,22 @@ require("lazy").setup({
 
   -- Syntax / indent for all languages (replaces vim-ruby, vim-javascript, etc.)
   { "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy   = false,
     build  = ":TSUpdate",
     config = function()
-      require("nvim-treesitter").setup({
-        ensure_installed = {
-          "lua", "vim", "go", "javascript", "typescript",
-          "python", "json", "html", "css", "markdown", "bash",
-        },
+      require("nvim-treesitter").install({
+        "lua", "vim", "go", "javascript", "typescript", "tsx",
+        "python", "json", "html", "css", "markdown", "markdown_inline", "bash",
+      })
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(ev)
+          -- Errors for filetypes with no parser; those keep regex highlighting.
+          if pcall(vim.treesitter.start, ev.buf)
+            and vim.treesitter.query.get(vim.treesitter.language.get_lang(ev.match), "indents") then
+            vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
       })
     end },
 
