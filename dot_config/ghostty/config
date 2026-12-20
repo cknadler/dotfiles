@@ -1,5 +1,7 @@
 # Shell integration: semantic prompts, cursor tracking, sudo handling
 shell-integration = zsh
+# Give SSH hosts the xterm-ghostty terminfo, or fall back to xterm-256color
+shell-integration-features = ssh-env,ssh-terminfo
 
 # Block cursor to match vim/nvim
 cursor-style = block
