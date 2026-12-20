@@ -1,15 +1,18 @@
+installed() { hash $1 &> /dev/null; }
+
 ###
 # completions
 ###
 
-fpath+=(/opt/homebrew/share/zsh/site-functions)
+: ${HOMEBREW_PREFIX:=/opt/homebrew}
+fpath+=($HOMEBREW_PREFIX/share/zsh/site-functions)
 autoload -Uz compinit && compinit
 
 ###
 # starship
 ###
 
-eval "$(starship init zsh)"
+installed starship && eval "$(starship init zsh)"
 
 ###
 # zsh config
@@ -21,14 +24,12 @@ bindkey -v
 # path
 ###
 
-installed() { hash $1 &> /dev/null; }
-
+# drop duplicates (nested shells and tmux re-run this file)
+typeset -U path PATH
 # homebrew
 PATH=/usr/local/bin:$PATH
 # gnu core utils
-if installed brew; then
-  PATH=$(brew --prefix coreutils)/libexec/gnubin:$PATH
-fi
+PATH=$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin:$PATH
 # bin
 PATH=$PATH:$HOME/.bin
 # local
@@ -39,7 +40,7 @@ PATH=$HOME/.local/bin:$PATH
 ###
 
 # Make nvim the default editor
-export EDITOR="nvim"
+installed nvim && export EDITOR="nvim" || export EDITOR="vim"
 
 # Larger history (allow 32³ entries; macOS saves 1000 by default)
 HISTSIZE=32768
@@ -99,7 +100,7 @@ alias setup="cd ~/src/setup"
 alias readlink=greadlink
 
 # bandcamp-dl
-alias bc-dl='bandcamp-dl --base-dir="Dropbox/music/music-mp3"'
+alias bc-dl='bandcamp-dl --base-dir="$HOME/Dropbox/music/music-mp3"'
 
 # chezmoi
 alias chez="chezmoi"
@@ -115,32 +116,35 @@ alias yt-dl-audio='yt-dlp -x --audio-format mp3 -o "~/Downloads/%(title)s.%(ext)
 # autocomplete
 ###
 
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+f=$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[ -f $f ] && source $f
 bindkey '^E' autosuggest-accept
 
 ###
 # mise
 ###
 
-eval "$(mise activate zsh)"
+installed mise && eval "$(mise activate zsh)"
 
 ###
 # fzf
 ###
 
-eval "$(fzf --zsh)"
+installed fzf && eval "$(fzf --zsh)"
 
 ###
 # zoxide
 ###
 
-eval "$(zoxide init zsh)"
+installed zoxide && eval "$(zoxide init zsh)"
 
 ###
 # syntax highlighting (must be last)
 ###
 
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+f=$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+[ -f $f ] && source $f
+unset f
 
 ###
 # amazon (internal-only; sourced if present — see KndlrcDotfiles)
