@@ -92,6 +92,14 @@
 [credential]
   helper = osxkeychain
 
+# Same entries `gh auth setup-git` writes, so it doesn't cause drift
+[credential "https://github.com"]
+  helper =
+  helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+  helper =
+  helper = !/opt/homebrew/bin/gh auth git-credential
+
 [interactive]
   diffFilter = delta --color-only
 
