@@ -1,9 +1,10 @@
 #!/bin/bash
 # chezmoi passes the live file on stdin and writes stdout back. Claude Code adds
-# machine-local keys to this file, so set only the keys below and keep the rest.
+# machine-local keys to this file, so set only the keys below and keep the rest,
+# including extra deny rules.
 current=$(cat)
 [[ -n "$current" ]] || current='{}'
-jq '. * {
+jq '(.permissions.deny // []) as $local | . * {
   "theme": "dark",
   "permissions": {
     "defaultMode": "auto",
@@ -15,4 +16,4 @@ jq '. * {
       "Bash(git push -f *)"
     ]
   }
-}' <<< "$current"
+} | .permissions.deny += ($local - .permissions.deny)' <<< "$current"
