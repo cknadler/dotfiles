@@ -2,7 +2,7 @@
 # Replaces all instances of $1 with $2 in the current directory and all
 # subdirectories recursively.
 
-if [ "$1" == "-h" ] || [ "$1" == "--help" ]; then
+if [ "$1" == "-h" ] || [ "$1" == "--help" ] || [ $# -ne 2 ]; then
   echo "usage: replace <to_replace> <replacement>"
   echo ""
   echo "Replaces text in files in current the directory and all subdirectories recursively."
@@ -10,4 +10,4 @@ if [ "$1" == "-h" ] || [ "$1" == "--help" ]; then
   exit 0
 fi
 
-grep -rl "$1" ./ | xargs sed -i '' "s/$1/$2/g"
+grep -rlI --null --exclude-dir=.git -e "$1" ./ | xargs -0 sed -i '' "s/$1/$2/g"
